@@ -1,0 +1,22 @@
+
+{
+  "schemaVersion": 1,
+  "id": "vesselmod",
+  "version": "${version}",
+  "name": "Vessel Mod",
+  "description": "The Host is powerful but needs the weaker Parasite to survive. Server-side only.",
+  "authors": [],
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      "me.vesselmod.VesselMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
