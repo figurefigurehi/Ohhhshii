@@ -245,7 +245,7 @@ public final class Vessel {
     private static boolean isAbility(ItemStack s, String key) {
         if (s.isEmpty()) return false;
         CustomData d = s.get(DataComponents.CUSTOM_DATA);
-        return d != null && d.contains(key);
+        return d != null && d.copyTag().contains(key);
     }
 
     private static boolean isAnyAbility(ItemStack s) {
