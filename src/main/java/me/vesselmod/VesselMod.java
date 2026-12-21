@@ -48,14 +48,20 @@ public final class VesselMod implements ModInitializer {
         ServerLivingEntityEvents.AFTER_DEATH.register(Vessel::afterDeath);
 
         ServerTickEvents.END_SERVER_TICK.register(Vessel::tick);
-
-        // Operator-only Vessel command
+        
+                // Operator-only Vessel command
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(
                 Commands.literal("vessel")
-                    .requires(source -> source.hasPermission(2))
+                    .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
                     .executes(context -> {
-                        Vessel.openGui(context.getSource().getPlayerOrThrow());
+                        var player = context.getSource().getPlayer();
+
+                        if (player == null) {
+                            return 0;
+                        }
+
+                        Vessel.openGui(player);
                         return 1;
                     })
             );
