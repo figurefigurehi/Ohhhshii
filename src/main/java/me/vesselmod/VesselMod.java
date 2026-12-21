@@ -9,7 +9,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.CommandManager;
+import net.minecraft.commands.Commands;
 
 public final class VesselMod implements ModInitializer {
 
@@ -52,7 +52,7 @@ public final class VesselMod implements ModInitializer {
         // Operator-only Vessel command
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             dispatcher.register(
-                CommandManager.literal("vessel")
+                Commands.literal("vessel")
                     .requires(source -> source.hasPermission(2))
                     .executes(context -> {
                         Vessel.openGui(context.getSource().getPlayerOrThrow());
