@@ -488,4 +488,99 @@ public final class Vessel {
             if (e != null) sendFlags(p, e, false);
         }
     }
+    
+    // Admin GUI
+
+    static void openGui(ServerPlayer admin) {
+        if (VesselMod.server == null) return;
+
+        Gui gui = new Gui(Component.literal("Vessel Mod"));
+
+        gui.set(4, Gui.item(
+                Items.BOOK,
+                ChatFormatting.GOLD,
+                "Vessel Mod",
+                "Status: " + (cfg().active ? "ACTIVE" : "INACTIVE"),
+                "Click a player to select Host",
+                "Shift-click to select Parasite"
+        ), null);
+
+        int slot = 10;
+
+        for (ServerPlayer target : VesselMod.server.getPlayerList().getPlayers()) {
+            if (slot > 43) break;
+
+            String name = target.getName().getString();
+            String uuid = target.getUUID().toString();
+
+            boolean selectedHost = uuid.equals(cfg().host);
+            boolean selectedParasite = uuid.equals(cfg().parasite);
+
+            gui.set(slot, Gui.item(
+                    Items.PLAYER_HEAD,
+                    selectedHost ? ChatFormatting.RED :
+                    selectedParasite ? ChatFormatting.LIGHT_PURPLE :
+                    ChatFormatting.WHITE,
+                    name,
+                    selectedHost ? "Current Host" :
+                    selectedParasite ? "Current Parasite" :
+                    "Click: Select Host",
+                    "Shift-click: Select Parasite"
+            ), (player, button, shift) -> {
+
+                if (shift) {
+                    cfg().parasite = uuid;
+                    cfg().parasiteName = name;
+                } else {
+                    cfg().host = uuid;
+                    cfg().hostName = name;
+                }
+
+                cfg().save();
+                openGui(player);
+            });
+
+            slot++;
+        }
+
+        gui.set(47, Gui.item(
+                Items.LIME_DYE,
+                ChatFormatting.GREEN,
+                "Activate",
+                "Start the challenge"
+        ), (player, button, shift) -> {
+
+            if (cfg().host.isEmpty() || cfg().parasite.isEmpty()) {
+                player.sendSystemMessage(
+                        Component.literal("Select both players first!")
+                                .withStyle(ChatFormatting.RED)
+                );
+                return;
+            }
+
+            if (cfg().host.equals(cfg().parasite)) {
+                player.sendSystemMessage(
+                        Component.literal("Choose two different players!")
+                                .withStyle(ChatFormatting.RED)
+                );
+                return;
+            }
+
+            activate();
+            openGui(player);
+        });
+
+        gui.set(51, Gui.item(
+                Items.BARRIER,
+                ChatFormatting.RED,
+                "Deactivate",
+                "Stop the challenge"
+        ), (player, button, shift) -> {
+            deactivate();
+            openGui(player);
+        });
+
+        gui.open(admin);
+    }
+ 
 }
